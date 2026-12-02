@@ -22,6 +22,9 @@ sed -e "s|__UUID__|$UUID|g" -e "s|__WS_PATH__|$WS_PATH|g" \
   config.json.template > runtime/config.json
 sed -e "s|__UUID__|$UUID|g" -e "s|__WS_PATH__|$WS_PATH|g" \
   openclash.yaml.template > "subs/$SUB_TOKEN/openclash.yaml"
+  # nginx workers run as an unprivileged user; generated files must be readable
+  chmod 755 subs "subs/$SUB_TOKEN"
+  chmod 644 "subs/$SUB_TOKEN/openclash.yaml"
 
 if docker compose version > /dev/null 2>&1; then
   docker compose up -d
