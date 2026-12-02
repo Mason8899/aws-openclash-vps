@@ -1,0 +1,19 @@
+services:
+  xray:
+    image: teddysun/xray:latest
+    container_name: xray
+    restart: unless-stopped
+    network_mode: host
+    volumes:
+      - ./runtime/config.json:/etc/xray/config.json:ro
+      - /opt/proxy/cert.pem:/etc/xray/cert.pem:ro
+      - /opt/proxy/key.pem:/etc/xray/key.pem:ro
+  nginx:
+    image: nginx:alpine
+    container_name: subnginx
+    restart: unless-stopped
+    network_mode: host
+    volumes:
+      - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./index.html:/usr/share/nginx/html/index.html:ro
+      - ./subs:/usr/share/nginx/html/subs:ro
