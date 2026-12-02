@@ -35,3 +35,36 @@ else
 fi
 
 echo "SUBSCRIPTION_URL=https://aws.mason888899.cc.cd/subs/$SUB_TOKEN/openclash.yaml"
+# Monthly egress quota guard: vnstat accounting + a systemd timer that stops
+# the proxy at 95 GB TX per calendar month and resumes it on the 1st.
+if ! command -v vnstat > /dev/null 2>&1; then
+  apt-get update -y
+  DEBIAN_FRONTEND=noninteractive apt-get install -y vnstat
+fi
+systemctl enable --now vnstat || true
+
+cat > /etc/systemd/system/aws-vps-quota.service <<'EOF'
+[Unit]
+Description=Monthly egress quota check for the proxy
+After=docker.service vnstat.service
+
+[Service]
+Type=oneshot
+ExecStart=/bin/bash /opt/proxy/app/quota-check.sh
+EOF
+
+cat > /etc/systemd/system/aws-vps-quota.timer <<'EOF'
+[Unit]
+Description=Run the egress quota check every 30 minutes
+
+[Timer]
+OnBootSec=3min
+OnUnitActiveSec=30min
+AccuracySec=1min
+
+[Install]
+WantedBy=timers.target
+EOF
+
+systemctl daemon-reload
+systemctl enable --now aws-vps-quota.timer || true
