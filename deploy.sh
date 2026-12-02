@@ -20,6 +20,8 @@ fi
 mkdir -p runtime "subs/$SUB_TOKEN"
 sed -e "s|__UUID__|$UUID|g" -e "s|__WS_PATH__|$WS_PATH|g" \
   config.json.template > runtime/config.json
+  sed -e "s|__WS_PATH__|$WS_PATH|g" \
+    nginx.conf.template > runtime/nginx.conf
 sed -e "s|__UUID__|$UUID|g" -e "s|__WS_PATH__|$WS_PATH|g" \
   openclash.yaml.template > "subs/$SUB_TOKEN/openclash.yaml"
   # nginx workers run as an unprivileged user; generated files must be readable
